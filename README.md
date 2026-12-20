@@ -132,7 +132,7 @@ You should then see a new row in your sheet and an alert email in your inbox. A 
 
 I build n8n and Zapier automations, with or without an AI step, delivered with a setup guide and a screen recording.
 
-**Fiverr gig:** `<add your gig link here>`
+**Fiverr gig:** `https://www.fiverr.com/s/NedK6RV`
 
 ---
 
