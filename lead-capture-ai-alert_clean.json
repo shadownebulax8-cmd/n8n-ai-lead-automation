@@ -1,0 +1,313 @@
+{
+  "name": "Lead Capture + Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "24a894cb-ef55-4cda-9d5e-de74e6911cc9",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Email": "={{ $json.Email }}",
+            "Message": "={{ $json.Message }}",
+            "Date": "={{ $json.Date }}",
+            "Category": "={{ $json.Category }}",
+            "Summary": "={{ $json.Summary }}",
+            "Reply Draft": "={{ $json['Reply Draft'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reply Draft",
+              "displayName": "Reply Draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "locationDefine": {
+            "values": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "e2187719-7c83-4ed4-bd7e-2c3181917501",
+      "name": "Append row in sheet",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3c67d0c-4f9c-4582-91ff-bc390dc4b8ba",
+              "name": "Name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "391f0dce-8c39-4698-aecf-ddbf3f8ed67f",
+              "name": "Email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "cd40225f-4589-4a06-a970-e995ef8c80ab",
+              "name": "Message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "975f9cc9-75f5-4b14-8956-415b92621ac2",
+              "name": "Date",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1ca9718d-240e-4bba-ac5e-1c6e4ef715fe",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "=New {{ $('Code in JavaScript').item.json.Category }} lead: {{ $('Code in JavaScript').item.json.Name }}",
+        "message": "=<h3>New lead received</h3> <p><b>Name:</b> {{ $('Code in JavaScript').item.json.Name }}<br> <b>Email:</b> {{ $('Code in JavaScript').item.json.Email }}<br> <b>Message:</b> {{ $('Code in JavaScript').item.json.Message }}<br> <b>Date:</b> {{ $('Code in JavaScript').item.json.Date }}</p>  <h3>AI analysis</h3> <p><b>Category:</b> {{ $('Code in JavaScript').item.json.Category }}<br> <b>Summary:</b> {{ $('Code in JavaScript').item.json.Summary }}</p>  <h3>Suggested reply (review before sending)</h3> <p>{{ $('Code in JavaScript').item.json['Reply Draft'] }}</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "2cc70a17-3b6c-438d-834d-7721654ccb68",
+      "name": "Send a message",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an assistant for a small business. Analyze this new lead.\n\nLead message:\n\"\"\"\n{{ $json.Message }}\n\"\"\"\n\nReturn ONLY valid JSON (no markdown, no extra text) in exactly this format:\n{\n  \"category\": \"Website | Chatbot | Automation | Other\",\n  \"summary\": \"one short sentence in English\",\n  \"reply_draft\": \"a polite 2-3 sentence reply asking one clarifying question\"\n}",
+              "role": "=user"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c1b4f514-7971-4175-8a04-a67b0a69b58a",
+      "name": "Message a model",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nconst raw = item.content?.parts?.[0]?.text\n  ?? item.candidates?.[0]?.content?.parts?.[0]?.text\n  ?? item.text\n  ?? JSON.stringify(item);\n\nlet data;\ntry {\n  const clean = raw.replace(/```json|```/g, '').trim();\n  data = JSON.parse(clean);\n} catch (e) {\n  data = { category: 'Other', summary: 'AI parse failed', reply_draft: '' };\n}\n\nconst lead = $('Edit Fields').first().json;\n\nreturn [{\n  json: {\n    Name: lead.Name,\n    Email: lead.Email,\n    Message: lead.Message,\n    Date: lead.Date,\n    Category: data.category,\n    Summary: data.summary,\n    'Reply Draft': data.reply_draft\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "d43044c2-bbfb-4864-9538-59f69502fddd",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
